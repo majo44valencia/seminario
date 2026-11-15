@@ -90,3 +90,52 @@ En la primera versión, la prueba `test_rechaza_celular_con_espacios_y_prefijo` 
 ## Reflexión final
 
 Lo que más me sirvió del asistente fue escribir las expresiones regulares, que es lo que más me cuesta. Pero también fue donde más tuve que revisar. La primera versión parecía correcta y pasaba casi todo, y solo la prueba con espacios mostró que un número escrito como lo escribe la gente se colaba. Por eso valió la pena pensar las pruebas antes del código, y pensarlas desde cómo escribe un cliente real y no desde el ejemplo perfecto. También aprendí a decirle que no a sugerencias que sonaban completas, como detectar nombres, porque iban a bloquear a clientes que no estaban haciendo nada malo. En la próxima funcionalidad le pediría al asistente que me proponga casos raros desde el principio y confirmaría con el cliente los supuestos antes de programar.
+
+## Semana 6: revisión de código y seguridad
+
+Asistente usado: Claude (Anthropic), en modo agente, trabajando en la rama `semana6-revision`.
+
+### Entrada 7
+
+- **Fecha:** 2026-11-14
+- **Prompt o sugerencia:** Le pedí una segunda revisión con el prompt de la semana: «Actúa como revisor de código Python con experiencia en seguridad [...] Tabla: línea | problema | severidad | corrección sugerida. No reescribas todo el código. Separa los problemas seguros de las sospechas que habría que verificar». Me devolvió 8 hallazgos.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** No todo lo que dijo era un error. 4 hallazgos eran reales: la expresión del correo que se pone lentísima, el celular con paréntesis o puntos, los números de ancho completo y el error raro cuando llega un número. 2 eran falsos positivos: lo de «inyectar» en las expresiones regulares (son fijas) y lo de guardar en logs (la función no guarda nada). Lo de los nombres ya lo había decidido en la entrada 4. El último (bloquear «compré 312 345 6789 semillas») sí pasa, pero es raro, así que lo dejé como pendiente.
+- **Verificación:** Probé cada hallazgo con Python sobre el código de la semana 5 y medí el tiempo de la expresión del correo. La tabla completa está en la sección 3 de `revision_seguridad.md`.
+- **Commit relacionado:** `cc0439a` (el código que se revisó)
+
+### Entrada 8
+
+- **Fecha:** 2026-11-14
+- **Prompt o sugerencia:** Para la expresión del correo, la IA propuso cambiar `\S+@\S+\.\S+` por `[^\s@]+@[^\s@]+\.[^\s@]+`.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Con la expresión nueva, «a@a@a@…» ya no se demora. Pero cuando medí un texto largo con una sola arroba y sin punto, seguía demorándose (40.000 caracteres tardaban casi 3 segundos). Por eso además le puse un límite de 1000 caracteres al campo, que de todas formas es más que suficiente para unas observaciones. Como eso cambia lo que hace la función, agregué pruebas nuevas y no toqué las de antes.
+- **Verificación:** Antes, «a@» repetido 2000 veces tardaba 13 segundos. Ahora el peor caso de 1000 caracteres tarda 0,002 segundos. Las 8 pruebas de antes siguen pasando.
+- **Commit relacionado:** `0b802e5` Seguridad (ReDoS): la expresión del correo se volvía lentísima
+
+### Entrada 9
+
+- **Fecha:** 2026-11-14
+- **Prompt o sugerencia:** Para que el celular no se colara, la IA propuso aceptar más separadores entre los dígitos (espacios, guiones, puntos, paréntesis y guion bajo) y normalizar el texto con `unicodedata.normalize("NFKC", ...)` antes de revisarlo.
+- **Decisión:** Aceptada
+- **Por qué:** Así es como la gente escribe de verdad un número: «(300) 123 4567» o «300.123.4567». Y algunos teclados de celular ponen los números de ancho completo. Lo que me preocupaba era empezar a bloquear frases normales, así que antes de aceptarlo probé varias.
+- **Verificación:** Probé que «la riego cada 3 30 días», «mide 3 metros», «tiene 3 (tres) hojas y 1.5 m» y «la sembré el 3.10.2026 a las 3:00» siguieran pasando, y pasaron. Las pruebas nuevas con 4 formas de escribir el celular y con ancho completo pasan.
+- **Commit relacionado:** `3b719e3` y `0cde250` Seguridad (datos personales)
+
+### Entrada 10
+
+- **Fecha:** 2026-11-14
+- **Prompt o sugerencia:** Trabajo del agente: «En la rama `semana6-revision`, configura ruff en `pyproject.toml`, corrige los hallazgos reales uno por commit, agrega pruebas nuevas sin modificar las que existen, fija las versiones, escribe los docstrings, el README con las 8 secciones y el `.env.example`. No elimines archivos».
+- **Decisión:** Aceptada con cambios
+- **Por qué:** El agente trabajó en su propia rama y dejó un commit por cada corrección. Cuando quiso subir el `.env.example`, Git dijo que estaba ignorado por la regla `.env.*`. En vez de forzarlo, agregamos la excepción `!.env.example` al `.gitignore`, para que quede bien para cualquiera que clone el proyecto. Lo que tenía el README de la semana 5 quedó como anexo y no se quitó ninguna prueba. Revisé el diff antes de subir la rama a GitHub.
+- **Verificación:** `git diff main..semana6-revision -- tests/` solo muestra líneas agregadas. En una copia limpia del repositorio, con `pip install -r requirements.txt`, pasan las 18 pruebas, ruff dice «All checks passed!» y `python ejemplo.py` muestra los resultados esperados.
+- **Commit relacionado:** `f6395e6` a `f6540d8` (rama `semana6-revision`)
+
+### Resumen de la semana 6
+
+| Decisión | Cantidad |
+|---|---|
+| Aceptadas | 1 |
+| Aceptadas con cambios | 3 |
+| Rechazadas | 0 |
+
