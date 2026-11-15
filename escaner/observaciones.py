@@ -2,13 +2,17 @@
 import re
 
 MENSAJE_DATO_PERSONAL = "No escriba datos personales"
+# Límite del campo: también evita que un texto enorme ponga lenta la revisión.
+LARGO_MAXIMO = 1000
+MENSAJE_MUY_LARGO = f"Las observaciones no pueden pasar de {LARGO_MAXIMO} caracteres"
 
 # Espacio o guion que queda entre dos dígitos: "300 123-4567" -> "3001234567"
 SEPARADOR_ENTRE_DIGITOS = re.compile(r"(?<=\d)[ -](?=\d)")
 # Celular colombiano: 10 dígitos que empiezan por 3, con o sin 57 adelante
 CELULAR = re.compile(r"(?<!\d)(57)?3\d{9}(?!\d)")
-# Correo: algo@algo.algo
-CORREO = re.compile(r"\S+@\S+\.\S+")
+# Correo: algo@algo.algo. Cada parte excluye la arroba para que la búsqueda no se
+# vuelva lentísima con textos como "a@a@a@..." (antes: \S+@\S+\.\S+).
+CORREO = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 
 
 def tiene_dato_personal(texto: str) -> bool:
@@ -20,6 +24,8 @@ def revisar_observaciones(texto: str | None) -> str:
     if texto is None:
         return ""
     texto = texto.strip()
+    if len(texto) > LARGO_MAXIMO:
+        raise ValueError(MENSAJE_MUY_LARGO)
     if tiene_dato_personal(texto):
         raise ValueError(MENSAJE_DATO_PERSONAL)
     return texto

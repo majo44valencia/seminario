@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from escaner.observaciones import revisar_observaciones
@@ -47,3 +49,18 @@ def test_rechaza_celular_con_espacios_y_prefijo():
 def test_rechaza_correo_electronico():
     with pytest.raises(ValueError, match=MENSAJE):
         revisar_observaciones("escríbanme a pedro.gomez@correo.com")
+
+
+# Semana 6: pruebas de abuso
+
+def test_texto_con_muchas_arrobas_se_revisa_rapido():
+    # Con la expresión anterior, 4000 caracteres así tardaban más de 10 segundos.
+    texto = "a@" * 400
+    inicio = time.perf_counter()
+    assert revisar_observaciones(texto) == texto
+    assert time.perf_counter() - inicio < 1
+
+
+def test_rechaza_observaciones_demasiado_largas():
+    with pytest.raises(ValueError, match="no pueden pasar de 1000 caracteres"):
+        revisar_observaciones("a" * 1001)
