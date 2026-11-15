@@ -27,6 +27,8 @@ def tiene_dato_personal(texto: str) -> bool:
 def revisar_observaciones(texto: str | None) -> str:
     if texto is None:
         return ""
+    if not isinstance(texto, str):
+        raise TypeError("Las observaciones deben ser texto")
     texto = texto.strip()
     if len(texto) > LARGO_MAXIMO:
         raise ValueError(MENSAJE_MUY_LARGO)

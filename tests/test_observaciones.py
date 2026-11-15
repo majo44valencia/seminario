@@ -86,3 +86,10 @@ def test_rechaza_celular_y_correo_con_caracteres_de_ancho_completo():
         revisar_observaciones("mi cel ３００１２３４５６７")
     with pytest.raises(ValueError, match=MENSAJE):
         revisar_observaciones("pedro.gomez＠correo.com")
+
+
+@pytest.mark.parametrize("valor", [3001234567, ["hola"], {"texto": "hola"}])
+def test_lanza_type_error_si_no_llega_texto(valor):
+    # Antes salía AttributeError: 'int' object has no attribute 'strip'.
+    with pytest.raises(TypeError, match="Las observaciones deben ser texto"):
+        revisar_observaciones(valor)
