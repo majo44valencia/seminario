@@ -74,7 +74,7 @@ El texto listo para enviar junto con la foto (`str`), sin espacios al inicio ni 
 git clone -b semana6-revision https://github.com/majo44valencia/seminario.git
 cd seminario
 python -m venv .venv
-.venv\Scriptsctivate
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
