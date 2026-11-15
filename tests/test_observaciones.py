@@ -64,3 +64,17 @@ def test_texto_con_muchas_arrobas_se_revisa_rapido():
 def test_rechaza_observaciones_demasiado_largas():
     with pytest.raises(ValueError, match="no pueden pasar de 1000 caracteres"):
         revisar_observaciones("a" * 1001)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "mi cel (300) 123 4567",
+        "llamar al 300.123.4567",
+        "300_123_4567",
+        "+57 (300) 123-45-67",
+    ],
+)
+def test_rechaza_celular_con_parentesis_puntos_o_guion_bajo(texto):
+    with pytest.raises(ValueError, match=MENSAJE):
+        revisar_observaciones(texto)

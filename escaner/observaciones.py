@@ -6,8 +6,9 @@ MENSAJE_DATO_PERSONAL = "No escriba datos personales"
 LARGO_MAXIMO = 1000
 MENSAJE_MUY_LARGO = f"Las observaciones no pueden pasar de {LARGO_MAXIMO} caracteres"
 
-# Espacio o guion que queda entre dos dígitos: "300 123-4567" -> "3001234567"
-SEPARADOR_ENTRE_DIGITOS = re.compile(r"(?<=\d)[ -](?=\d)")
+# Lo que la gente pone entre los dígitos de un celular (espacios, guiones, puntos,
+# paréntesis o guion bajo): "(300) 123.45-67" -> "(3001234567"
+SEPARADOR_ENTRE_DIGITOS = re.compile(r"(?<=\d)[\s.\-()_]+(?=\d)")
 # Celular colombiano: 10 dígitos que empiezan por 3, con o sin 57 adelante
 CELULAR = re.compile(r"(?<!\d)(57)?3\d{9}(?!\d)")
 # Correo: algo@algo.algo. Cada parte excluye la arroba para que la búsqueda no se
