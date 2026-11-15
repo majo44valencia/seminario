@@ -3,6 +3,7 @@ import re
 import unicodedata
 
 MENSAJE_DATO_PERSONAL = "No escriba datos personales"
+MENSAJE_NO_ES_TEXTO = "Las observaciones deben ser texto"
 # Límite del campo: también evita que un texto enorme ponga lenta la revisión.
 LARGO_MAXIMO = 1000
 MENSAJE_MUY_LARGO = f"Las observaciones no pueden pasar de {LARGO_MAXIMO} caracteres"
@@ -18,20 +19,50 @@ CORREO = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 
 
 def tiene_dato_personal(texto: str) -> bool:
-    # NFKC convierte caracteres "disfrazados" a los normales: "３００" -> "300", "＠" -> "@".
+    """Dice si el texto trae un celular colombiano o un correo electrónico.
+
+    Antes de buscar, convierte los caracteres "disfrazados" a los normales (NFKC)
+    y junta los dígitos que vienen separados por espacios, guiones, puntos,
+    paréntesis o guion bajo, para encontrar el celular como lo escribe la gente.
+
+    Args:
+        texto: El texto que se va a revisar.
+
+    Returns:
+        True si encuentra un celular de 10 dígitos que empieza por 3 (con o sin
+        57 adelante) o algo con forma de correo; False si no.
+    """
+    # NFKC convierte "３００" en "300" y "＠" en "@".
     normal = unicodedata.normalize("NFKC", texto)
     numeros_juntos = SEPARADOR_ENTRE_DIGITOS.sub("", normal)
     return bool(CELULAR.search(numeros_juntos) or CORREO.search(normal))
 
 
 def revisar_observaciones(texto: str | None) -> str:
+    """Revisa el campo de observaciones antes de enviar la foto (HU-09).
+
+    Args:
+        texto: Lo que el cliente escribió en observaciones. Como el campo es
+            opcional, puede llegar como None.
+
+    Returns:
+        El texto sin espacios al inicio ni al final, listo para enviar. Si llegó
+        None, vacío o con solo espacios, devuelve "".
+
+    Raises:
+        TypeError: Si llega algo que no es texto ni None, por ejemplo un número.
+        ValueError: Si el texto pasa de LARGO_MAXIMO caracteres, con el mensaje
+            MENSAJE_MUY_LARGO.
+        ValueError: Si el texto trae un celular o un correo, con el mensaje
+            "No escriba datos personales". En ese caso la foto no se envía.
+    """
     if texto is None:
         return ""
     if not isinstance(texto, str):
-        raise TypeError("Las observaciones deben ser texto")
-    texto = texto.strip()
-    if len(texto) > LARGO_MAXIMO:
+        raise TypeError(MENSAJE_NO_ES_TEXTO)
+    limpio = texto.strip()
+    if len(limpio) > LARGO_MAXIMO:
         raise ValueError(MENSAJE_MUY_LARGO)
-    if tiene_dato_personal(texto):
+    if tiene_dato_personal(limpio):
         raise ValueError(MENSAJE_DATO_PERSONAL)
-    return texto
+    return limpio
