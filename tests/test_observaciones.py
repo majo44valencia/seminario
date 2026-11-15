@@ -78,3 +78,11 @@ def test_rechaza_observaciones_demasiado_largas():
 def test_rechaza_celular_con_parentesis_puntos_o_guion_bajo(texto):
     with pytest.raises(ValueError, match=MENSAJE):
         revisar_observaciones(texto)
+
+
+def test_rechaza_celular_y_correo_con_caracteres_de_ancho_completo():
+    # Así se ven en algunos teclados de celular; antes pasaban sin detectarse.
+    with pytest.raises(ValueError, match=MENSAJE):
+        revisar_observaciones("mi cel ３００１２３４５６７")
+    with pytest.raises(ValueError, match=MENSAJE):
+        revisar_observaciones("pedro.gomez＠correo.com")

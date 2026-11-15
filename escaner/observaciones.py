@@ -1,5 +1,6 @@
 """HU-09: revisa las observaciones del cliente antes de enviar la foto."""
 import re
+import unicodedata
 
 MENSAJE_DATO_PERSONAL = "No escriba datos personales"
 # Límite del campo: también evita que un texto enorme ponga lenta la revisión.
@@ -17,8 +18,10 @@ CORREO = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 
 
 def tiene_dato_personal(texto: str) -> bool:
-    numeros_juntos = SEPARADOR_ENTRE_DIGITOS.sub("", texto)
-    return bool(CELULAR.search(numeros_juntos) or CORREO.search(texto))
+    # NFKC convierte caracteres "disfrazados" a los normales: "３００" -> "300", "＠" -> "@".
+    normal = unicodedata.normalize("NFKC", texto)
+    numeros_juntos = SEPARADOR_ENTRE_DIGITOS.sub("", normal)
+    return bool(CELULAR.search(numeros_juntos) or CORREO.search(normal))
 
 
 def revisar_observaciones(texto: str | None) -> str:
