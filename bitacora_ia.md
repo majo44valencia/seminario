@@ -139,3 +139,50 @@ Asistente usado: Claude (Anthropic), en modo agente, trabajando en la rama `sema
 | Aceptadas con cambios | 3 |
 | Rechazadas | 0 |
 
+## Semana 7: pruebas de las reglas y registro de pruebas
+
+Asistente usado: Claude (Anthropic), en modo agente, trabajando en la rama `semana7-pruebas`.
+
+### Entrada 11
+
+- **Fecha:** 2026-11-22
+- **Prompt o sugerencia:** «Te doy la HU-09 y el contrato de `revisar_observaciones`. Propón casos de prueba para `tiene_celular`, `tiene_correo`, `tiene_dato_personal` y `revisar_observaciones` usando particiones de equivalencia (incluidas las inválidas), valores límite (el último valor de una partición y el primero de la siguiente) y tablas de decisión para las funciones que juntan varias condiciones. Dime de dónde sale cada esperado y qué partes de la regla no están claras.» Antes, para poder probar cada regla por aparte, separamos la revisión en `tiene_celular` y `tiene_correo` sin cambiar lo que hace el código.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Revisé la propuesta con las cinco preguntas de la semana. Estaban los celulares escritos de muchas formas, los números que no son celulares y los bordes de 9 y 11 dígitos. Al pensar en lo que la regla no dejaba claro, agregué un caso que me preocupaba: dos celulares escritos uno al lado del otro, separados solo por un espacio. También me quedaron preguntas que anoté: si los 1000 caracteres se cuentan con o sin los espacios de los lados, qué mensaje sale si el texto es largo y además trae un celular, y si los teléfonos fijos o un correo escrito con palabras también se deberían bloquear.
+- **Verificación:** Cada resultado esperado de la tabla lo saqué de la HU-09 y del contrato del README, sin correr el código. Las tablas y las ambigüedades están en la sección 1 de `registro_pruebas.md`.
+- **Commit relacionado:** `f51f646` Refactor: separar tiene_dato_personal en tiene_celular y tiene_correo
+
+### Entrada 12
+
+- **Fecha:** 2026-11-22
+- **Prompt o sugerencia:** «Escribe las pruebas con pytest en `tests/test_reglas_hu09.py` a partir de las reglas y de mi tabla revisada: `@pytest.mark.parametrize` con un comentario por fila, `pytest.raises` con el tipo de error exacto, esperados fijos que salgan de la regla y el fixture `observaciones_sinteticas`. No modifiques el código de `escaner/`.» La IA entregó 24 pruebas: 22 pasaban y 2 fallaban.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Las 2 que fallaban eran las de los dos celulares separados por un espacio, y tenían razón: el código juntaba todos los dígitos en un número de 20 cifras y no reconocía ninguno. Era un defecto real, así que arreglé el código y no la prueba. De las demás, corregí 7 (comparaban con `==` en vez de `is`, aceptaban cualquier error o no probaban el borde exacto de 1000) y descarté 3 que estaban repetidas. Ruff también me avisó de una que usaba `pytest.raises(Exception)`. Todo está en la sección 2 de `registro_pruebas.md`.
+- **Verificación:** Antes del arreglo, la prueba de los dos celulares fallaba. Después pasó, y las 18 pruebas de las semanas 5 y 6 siguieron pasando. Al final pasan las 57 con `pytest -v` y ruff dice «All checks passed!».
+- **Commit relacionado:** `079ef0e` Corrección: dos celulares separados solo por un espacio se colaban y `56dd732` Pruebas semana 7
+
+### Entrada 13
+
+- **Fecha:** 2026-11-22
+- **Prompt o sugerencia:** «Inventa 12 observaciones que escribiría un cliente de un vivero en Neiva: 8 sin datos personales y 4 con datos personales ficticios (celulares que empiecen por 300 000 000 y un correo con el dominio ejemplo.com). Incluye casos difíciles: tildes, ñ, apóstrofo, texto vacío, un valor en cero, números que no son celulares (precios, medidas, el código de una planta) y celulares escritos de formas raras.»
+- **Decisión:** Aceptada con cambios
+- **Por qué:** Las observaciones venían bien, pero a cada una le puse yo, con la regla, si trae o no un dato personal, en vez de confiar en lo que decía la IA. También agregué la de los dos celulares separados por un espacio, que fue la que encontró el defecto. Revisé que ningún nombre, celular o correo fuera de una persona real y no puse datos míos ni de mi familia.
+- **Verificación:** Las uso en el fixture `observaciones_sinteticas` de `tests/conftest.py`. Una prueba revisa que cada observación se clasifique como yo dije, y otra que las que no traen datos se envíen tal cual, con sus tildes, su ñ y su apóstrofo.
+- **Commit relacionado:** `56dd732` Pruebas semana 7
+
+### Entrada 14
+
+- **Fecha:** 2026-11-22
+- **Prompt o sugerencia:** Le pedí al agente que metiera 10 errores a propósito en `escaner/observaciones.py`, uno a la vez, que corriera las pruebas después de cada uno y que los deshiciera con `git restore`. Lo hicimos con las pruebas de la semana 6, con el borrador de la IA y con mis pruebas revisadas.
+- **Decisión:** Aceptada
+- **Por qué:** Es la única forma de saber si las pruebas de verdad avisan cuando algo se daña. Con las pruebas de la semana 6, y también con el borrador de la IA, 3 errores pasaban sin que nada fallara: no revisar los dígitos pegados antes o después del celular, y rechazar un texto de exactamente 1000 caracteres. Por eso agregué esos límites.
+- **Verificación:** Con mis pruebas de la semana 7, los 10 errores hacen fallar al menos una prueba. `git status` quedó limpio después de cada error. La tabla está en la sección 3 de `registro_pruebas.md`.
+- **Commit relacionado:** `56dd732` Pruebas semana 7
+
+### Resumen de la semana 7
+
+| Decisión | Cantidad |
+|---|---|
+| Aceptadas | 1 |
+| Aceptadas con cambios | 3 |
+| Rechazadas | 0 |

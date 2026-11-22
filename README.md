@@ -71,7 +71,7 @@ El texto listo para enviar junto con la foto (`str`), sin espacios al inicio ni 
 ## 3. Instalación
 
 ```bash
-git clone -b semana6-revision https://github.com/majo44valencia/seminario.git
+git clone -b semana7-pruebas https://github.com/majo44valencia/seminario.git
 cd seminario
 python -m venv .venv
 .venv\Scripts\activate
@@ -105,7 +105,7 @@ pytest
 ruff check --select E,F,B,S .
 ```
 
-- `pytest` corre las 18 pruebas de `tests/test_observaciones.py`: los casos normales, los límite y los de error de la HU-09, más las pruebas de abuso de la semana 6 (celulares escritos de otras formas, textos muy largos o con muchas arrobas y datos que no son texto).
+- `pytest -v` corre las 57 pruebas y muestra el nombre de cada una. En `tests/test_observaciones.py` están las de las semanas 5 y 6: los casos normales, los límite y los de error de la HU-09, más las pruebas de abuso (celulares escritos de otras formas, textos muy largos o con muchas arrobas y datos que no son texto). En `tests/test_reglas_hu09.py` están las de la semana 7, que armé con particiones de equivalencia, valores límite y tablas de decisión, y usan las observaciones inventadas de `tests/conftest.py`. Cómo diseñé cada caso está en [registro_pruebas.md](registro_pruebas.md).
 - `ruff check` revisa el estilo, los errores y la seguridad del código. La configuración está en `pyproject.toml` y debe decir «All checks passed!».
 - Para revisar las librerías: `pip install pip-audit` y después `pip-audit -r requirements.txt`.
 
@@ -116,6 +116,7 @@ ruff check --select E,F,B,S .
 ├── README.md                 Este archivo
 ├── bitacora_ia.md            Bitácora de uso de IA
 ├── revision_seguridad.md     Informe de revisión de código y seguridad (semana 6)
+├── registro_pruebas.md       Tabla de casos y revisión de las pruebas de la IA (semana 7)
 ├── .env.example              Variables de entorno sin valores
 ├── .gitignore
 ├── LICENSE
@@ -127,12 +128,14 @@ ruff check --select E,F,B,S .
 │   ├── __init__.py
 │   └── observaciones.py
 └── tests/
-    └── test_observaciones.py
+    ├── conftest.py               Observaciones inventadas del vivero (fixture)
+    ├── test_observaciones.py     Pruebas de las semanas 5 y 6
+    └── test_reglas_hu09.py       Pruebas de las reglas (semana 7)
 ```
 
 ## 7. Uso de IA
 
-Usé Claude (Anthropic), en modo chat y en modo agente. En la semana 5 me ayudó a escribir el contrato, las pruebas y las expresiones regulares de la HU-09. En la semana 6 lo usé para una segunda revisión de seguridad y para las correcciones. El agente trabajó en una rama aparte (`semana6-revision`), con un commit por cada corrección, y revisé los cambios antes de subirlos. Todo lo que sugirió lo comprobé con las pruebas y con ruff. En [bitacora_ia.md](bitacora_ia.md) está qué acepté, qué cambié y qué rechacé, y en [revision_seguridad.md](revision_seguridad.md) está cuáles hallazgos de la IA eran reales y cuáles no.
+Usé Claude (Anthropic), en modo chat y en modo agente. En la semana 5 me ayudó a escribir el contrato, las pruebas y las expresiones regulares de la HU-09. En la semana 6 lo usé para una segunda revisión de seguridad y para las correcciones. En la semana 7 me ayudó a proponer casos de prueba, a escribir un borrador de las pruebas y a inventar las observaciones de prueba; revisé cada prueba contra la regla, y las que corregí o descarté están en [registro_pruebas.md](registro_pruebas.md). El agente trabajó en una rama aparte (`semana6-revision`), con un commit por cada corrección, y revisé los cambios antes de subirlos. Todo lo que sugirió lo comprobé con las pruebas y con ruff. En [bitacora_ia.md](bitacora_ia.md) está qué acepté, qué cambié y qué rechacé, y en [revision_seguridad.md](revision_seguridad.md) está cuáles hallazgos de la IA eran reales y cuáles no.
 
 ## 8. Autora y licencia
 
