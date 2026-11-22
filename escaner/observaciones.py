@@ -18,8 +18,8 @@ CELULAR = re.compile(r"(?<!\d)(57)?3\d{9}(?!\d)")
 CORREO = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 
 
-def tiene_dato_personal(texto: str) -> bool:
-    """Dice si el texto trae un celular colombiano o un correo electrónico.
+def tiene_celular(texto: str) -> bool:
+    """Dice si el texto trae un celular colombiano.
 
     Antes de buscar, convierte los caracteres "disfrazados" a los normales (NFKC)
     y junta los dígitos que vienen separados por espacios, guiones, puntos,
@@ -29,13 +29,39 @@ def tiene_dato_personal(texto: str) -> bool:
         texto: El texto que se va a revisar.
 
     Returns:
-        True si encuentra un celular de 10 dígitos que empieza por 3 (con o sin
-        57 adelante) o algo con forma de correo; False si no.
+        True si encuentra 10 dígitos seguidos que empiezan por 3, con o sin 57
+        adelante, y sin más dígitos pegados antes o después; False si no.
     """
-    # NFKC convierte "３００" en "300" y "＠" en "@".
+    # NFKC convierte "３００" en "300".
     normal = unicodedata.normalize("NFKC", texto)
     numeros_juntos = SEPARADOR_ENTRE_DIGITOS.sub("", normal)
-    return bool(CELULAR.search(numeros_juntos) or CORREO.search(normal))
+    return CELULAR.search(numeros_juntos) is not None
+
+
+def tiene_correo(texto: str) -> bool:
+    """Dice si el texto trae algo con forma de correo electrónico (algo@algo.algo).
+
+    Args:
+        texto: El texto que se va a revisar. Se normaliza con NFKC, así que
+            "＠" cuenta como "@".
+
+    Returns:
+        True si encuentra texto sin espacios, una arroba, más texto, un punto y
+        más texto; False si no.
+    """
+    return CORREO.search(unicodedata.normalize("NFKC", texto)) is not None
+
+
+def tiene_dato_personal(texto: str) -> bool:
+    """Dice si el texto trae un celular colombiano o un correo electrónico.
+
+    Args:
+        texto: El texto que se va a revisar.
+
+    Returns:
+        True si tiene_celular o tiene_correo encuentran algo; False si ninguna.
+    """
+    return tiene_celular(texto) or tiene_correo(texto)
 
 
 def revisar_observaciones(texto: str | None) -> str:
