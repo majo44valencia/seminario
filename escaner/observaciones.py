@@ -35,7 +35,10 @@ def tiene_celular(texto: str) -> bool:
     # NFKC convierte "３００" en "300".
     normal = unicodedata.normalize("NFKC", texto)
     numeros_juntos = SEPARADOR_ENTRE_DIGITOS.sub("", normal)
-    return CELULAR.search(numeros_juntos) is not None
+    # Se busca también en el texto sin juntar: si alguien escribe dos celulares separados
+    # por un espacio ("3001234567 3109876543"), al juntarlos quedan 20 dígitos seguidos
+    # y ninguno se reconocía.
+    return CELULAR.search(numeros_juntos) is not None or CELULAR.search(normal) is not None
 
 
 def tiene_correo(texto: str) -> bool:
