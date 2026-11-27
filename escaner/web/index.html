@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escáner de plantas · Vivero</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #F3F4F2; color: #1F2421; margin: 0; }
+    header { background: #1F2421; color: #FFFFFF; padding: 18px 32px; }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 4px 0 0; color: #C8CEC9; font-size: 14px; }
+    main { max-width: 1000px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
+    section { background: #FFFFFF; border: 1px solid #D6DAD6; border-radius: 8px; padding: 18px; }
+    h2 { margin: 0 0 10px; font-size: 18px; }
+    .paso { font-size: 14px; font-weight: bold; color: #3E5E4B; margin: 14px 0 6px; }
+    .aviso { background: #EEF1EE; border-left: 4px solid #4B544E; padding: 10px; margin: 0 0 6px; font-size: 14px; }
+    #vista { display: block; max-width: 100%; max-height: 220px; border-radius: 6px; margin-top: 8px; }
+    textarea { width: 100%; box-sizing: border-box; height: 110px; font-size: 15px; padding: 8px; border: 1px solid #C9CEC9; border-radius: 6px; font-family: Arial, sans-serif; }
+    #contador { font-size: 12px; color: #4B544E; text-align: right; }
+    button { border: 0; border-radius: 6px; padding: 11px 18px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    #analizar { background: #3E5E4B; color: #FFFFFF; margin-top: 10px; }
+    #resultado { margin-top: 14px; padding: 12px; border-radius: 6px; font-size: 15px; display: none; }
+    #resultado.ok { display: block; background: #E8F0EA; border: 1px solid #3F6B4D; color: #2C4A36; }
+    #resultado.error { display: block; background: #F6E9E7; border: 1px solid #8E3B34; color: #8E3B34; font-weight: bold; }
+    #ejemplos button { display: block; width: 100%; text-align: left; background: #FFFFFF; border: 1px solid #D6DAD6; font-weight: normal; font-size: 14px; padding: 9px; margin-bottom: 8px; color: #1F2421; }
+    #ejemplos button:hover { border-color: #3E5E4B; }
+    .nota { font-size: 12px; color: #4B544E; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Escáner de plantas · Vivero</h1>
+    <p>Demo de la HU-09: usar el escáner sin dar datos personales. Datos inventados.</p>
+  </header>
+  <main>
+    <section>
+      <h2>Consulta de su planta</h2>
+      <p class="aviso">Solo le pedimos la foto. No escriba su nombre, teléfono ni correo.</p>
+      <div class="paso">1. Foto de la planta</div>
+      <input id="foto" type="file" accept="image/*" capture="environment">
+      <img id="vista" alt="Vista previa de la foto" hidden>
+      <div class="paso">2. Observaciones (opcional)</div>
+      <textarea id="observaciones" placeholder="Por ejemplo: las hojas de abajo se pusieron amarillas"></textarea>
+      <div id="contador">0 / 1000</div>
+      <button id="analizar" type="button">Analizar</button>
+      <div id="resultado"></div>
+      <p class="nota">En esta demo la foto solo se muestra en la página: no se envía a ningún lado. El análisis de la foto (HU-02 y HU-03) todavía no está construido; lo que se prueba es la revisión de las observaciones.</p>
+    </section>
+    <section>
+      <h2>Ejemplos para probar</h2>
+      <div id="ejemplos"></div>
+      <p class="nota">Toque uno para ponerlo en observaciones y luego «Analizar».</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
