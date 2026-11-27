@@ -208,3 +208,20 @@ Asistente usado: Claude (Anthropic), en modo agente, trabajando en la rama `entr
 - **Por qué:** Ruff marcó una línea de 102 caracteres en las pruebas y la partí antes del commit. La foto solo se muestra en la página y nunca se envía al servidor, porque el análisis de la foto todavía no existe y no tiene sentido mover una foto sin necesidad. El servidor solo escucha en 127.0.0.1, rechaza consultas de más de 10 KB y solo entrega la página y su `app.js`.
 - **Verificación:** Las 18 pruebas de la API fallaron antes de escribir el servidor y pasaron después; las 57 anteriores siguieron pasando sin tocarlas. Abrí la página en un navegador real: «Las hojas de abajo se pusieron amarillas» sale como lista para enviar, «Soy Ñusta, mi cel es 300 000 0001» sale en rojo, sin observaciones también se envía, y `<img src=x onerror=alert(1)>` se muestra como texto sin ejecutarse. La consola del navegador no mostró errores.
 - **Commit relacionado:** `2f3e168` (pruebas en rojo) y `9a261bc` (servidor y página)
+
+### Entrada 17
+
+- **Fecha:** 2026-11-27
+- **Prompt o sugerencia:** en la misma conversación con Claude, con la tarea de la semana 10 y la plantilla del informe, el pedido fue armar el trabajo final: ordenar `docs/`, redactar el informe con sus ocho secciones y las 8 diapositivas con las cifras de mis documentos y del repositorio.
+- **Decisión:** Aceptada con cambios
+- **Por qué:** En la diapositiva de los casos ponía que la IA «propuso un bot de WhatsApp» como si fuera un error; en realidad era una de las tres alternativas del diseño, y la cambié para que diga eso. En la fila de fundamentos del informe no sé qué herramienta usé en cada prompt del banco, porque el documento no lo dice, así que quedó como «chatbot de IA».
+- **Verificación:** Un programa revisó los 66 enlaces del informe contra el repositorio (archivos de la rama `entrega-final`, ramas y commits), y ninguno quedó roto. Volví a correr cada cifra: `pytest` (75 pruebas), la cobertura con pytest-cov (100 % en `observaciones.py`), `ruff check .`, `pip-audit` y `revisar_diseno.py` (0 problemas). La medición del correo de la diapositiva 5 la corrí de nuevo: 2000 caracteres tardan 1,471 s con la expresión de la semana 5 y 0,000 s con la de la semana 6. La tabla de errores sembrados la copié de `registro_pruebas.md`.
+- **Commit relacionado:** el de la entrega final
+
+### Resumen de la entrega final
+
+| Decisión | Cantidad |
+|---|---|
+| Aceptadas | 0 |
+| Aceptadas con cambios | 3 |
+| Rechazadas | 0 |
