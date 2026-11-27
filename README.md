@@ -82,7 +82,26 @@ En Mac o Linux, el paso de activar es `source .venv/bin/activate`. Cuando el pro
 
 ## 4. Ejecución
 
-Todavía no hay pantalla ni servidor, porque esta es la primera parte del escáner. Para ver la revisión funcionando con varios ejemplos:
+### Demo local (página web)
+
+```bash
+python -m escaner.servidor
+```
+
+Abre sola el navegador en http://127.0.0.1:8000. En Windows también se puede dar doble clic a `DEMO.bat`. No necesita instalar nada aparte de Python.
+
+La página es la pantalla del escáner: se escoge la foto de la planta, se escriben las observaciones (opcionales) y se oprime «Analizar». Si las observaciones son normales, dice que la foto se enviaría con ellas. Si traen un celular o un correo, sale en rojo «No escriba datos personales» y la foto no se envía (HU-09, escenario 2). A la derecha hay ejemplos inventados para probar. La foto solo se muestra en la página: no se envía a ningún lado, porque el análisis de la foto (HU-02 y HU-03) todavía no está construido.
+
+El servidor solo escucha en este computador (127.0.0.1), acepta consultas de máximo 10 KB, no guarda nada y solo entrega la página y su `app.js`. La API tiene dos rutas:
+
+| Método y ruta | Qué hace | Respuestas |
+|---|---|---|
+| `GET /api/ejemplos` | Las observaciones de ejemplo de `demo/ejemplos_observaciones.json` | 200 |
+| `POST /api/observaciones` | Recibe `{"observaciones": "..."}` y responde `{"se_envia": true, "observaciones": "..."}` | 200; 400 con un dato personal, si no es texto, si pasa de 1000 caracteres, sin el campo o si no es JSON; 413 más de 10 KB |
+
+### Ejemplo en la terminal
+
+Para ver la revisión con varios ejemplos, sin abrir el navegador:
 
 ```bash
 python ejemplo.py
@@ -105,9 +124,10 @@ pytest
 ruff check --select E,F,B,S .
 ```
 
-- `pytest -v` corre las 57 pruebas y muestra el nombre de cada una. En `tests/test_observaciones.py` están las de las semanas 5 y 6: los casos normales, los límite y los de error de la HU-09, más las pruebas de abuso (celulares escritos de otras formas, textos muy largos o con muchas arrobas y datos que no son texto). En `tests/test_reglas_hu09.py` están las de la semana 7, que armé con particiones de equivalencia, valores límite y tablas de decisión, y usan las observaciones inventadas de `tests/conftest.py`. Cómo diseñé cada caso está en [registro_pruebas.md](registro_pruebas.md).
+- `pytest -v` corre las 75 pruebas y muestra el nombre de cada una. En `tests/test_servidor.py` están las 18 de la API de la demo local: la página, los ejemplos, revisar observaciones y los errores 400, 404 y 413. En `tests/test_observaciones.py` están las de las semanas 5 y 6: los casos normales, los límite y los de error de la HU-09, más las pruebas de abuso (celulares escritos de otras formas, textos muy largos o con muchas arrobas y datos que no son texto). En `tests/test_reglas_hu09.py` están las de la semana 7, que armé con particiones de equivalencia, valores límite y tablas de decisión, y usan las observaciones inventadas de `tests/conftest.py`. Cómo diseñé cada caso está en [registro_pruebas.md](registro_pruebas.md).
 - `ruff check` revisa el estilo, los errores y la seguridad del código. La configuración está en `pyproject.toml` y debe decir «All checks passed!».
 - Para revisar las librerías: `pip install pip-audit` y después `pip-audit -r requirements.txt`.
+- Los documentos de las semanas 2 a 4 están ordenados en [docs/LEEME.md](docs/LEEME.md), y el informe final en [informe_final.pdf](informe_final.pdf).
 
 ## 6. Estructura
 
@@ -124,13 +144,25 @@ ruff check --select E,F,B,S .
 ├── pytest.ini                Configuración de pytest
 ├── requirements.txt          Librerías con la versión fija
 ├── ejemplo.py                Ejemplo que se corre con python ejemplo.py
+├── DEMO.bat                  En Windows, abre la demo local con doble clic
+├── informe_final.md / .pdf   Informe final del proyecto integrador
+├── demo/
+│   └── ejemplos_observaciones.json   Observaciones inventadas para la demo
+├── docs/
+│   ├── LEEME.md              Índice de los documentos de cada módulo
+│   ├── modulos/              PDF de las semanas 2 a 4 (la semana 4 en su versión corregida)
+│   ├── verificacion_S4/      Diagramas y programa que revisa el diseño
+│   └── sustentacion.pdf      Diapositivas de la sustentación final
 ├── escaner/
 │   ├── __init__.py
-│   └── observaciones.py
+│   ├── observaciones.py      La revisión de las observaciones (HU-09)
+│   ├── servidor.py           Demo local: python -m escaner.servidor
+│   └── web/                  La página de la demo (index.html y app.js)
 └── tests/
     ├── conftest.py               Observaciones inventadas del vivero (fixture)
     ├── test_observaciones.py     Pruebas de las semanas 5 y 6
-    └── test_reglas_hu09.py       Pruebas de las reglas (semana 7)
+    ├── test_reglas_hu09.py       Pruebas de las reglas (semana 7)
+    └── test_servidor.py          Pruebas de la API de la demo
 ```
 
 ## 7. Uso de IA
