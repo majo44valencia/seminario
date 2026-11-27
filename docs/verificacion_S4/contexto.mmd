@@ -1,0 +1,12 @@
+flowchart TB
+  cliente["<b>Cliente del vivero</b><br/>[Persona, sin cuenta ni datos personales]"]
+  empleado["<b>Empleado del vivero</b><br/>[Persona]"]
+  admin["<b>Administrador</b><br/>[Persona]"]
+  escaner["<b>Escáner de plantas</b><br/>[Sistema]<br/>Identifica la planta, diagnostica su estado y da los pasos de cuidado"]
+  vision["<b>Servicio de visión por computadora</b><br/>[Sistema externo]"]
+  cliente -->|"Envía la foto y unas observaciones opcionales<br/>[navegador del celular, HTTPS]"| escaner
+  empleado -->|"Corrige la planta y el diagnóstico de una consulta<br/>[navegador, HTTPS]"| escaner
+  admin -->|"Consulta el resumen de causas del mes<br/>[navegador, HTTPS]"| escaner
+  escaner -->|"Envía la foto sin datos del cliente y recibe especie, causa y confianza<br/>[HTTPS, API REST]"| vision
+  classDef todo fill:#f2f2f2,color:#111,stroke:#333
+  class cliente,empleado,admin,escaner,vision todo

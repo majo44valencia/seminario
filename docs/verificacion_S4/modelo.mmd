@@ -1,0 +1,59 @@
+erDiagram
+  PLANTA ||--o{ CONSULTA : "se identifica en"
+  CONSULTA ||--o| DIAGNOSTICO : tiene
+  CAUSA ||--o{ DIAGNOSTICO : clasifica
+  CAUSA ||--o{ PASO_CUIDADO : indica
+  CAUSA ||--o{ PRODUCTO : "se trata con"
+  CONSULTA ||--o{ CORRECCION : registra
+  EMPLEADO ||--o{ CORRECCION : hace
+  PLANTA {
+    int id PK
+    string nombre_comun
+    string nombre_cientifico
+  }
+  CONSULTA {
+    int id PK
+    string codigo "C-0310"
+    datetime fecha_hora
+    string ruta_foto
+    string observaciones "revisadas con HU-09"
+    int planta_id FK
+    float confianza_especie
+    string estado "abierta o cerrada"
+  }
+  DIAGNOSTICO {
+    int id PK
+    int consulta_id FK
+    int causa_id FK
+    float confianza
+  }
+  CAUSA {
+    int id PK
+    string nombre "Hongo, Plaga, Falta de agua"
+  }
+  PASO_CUIDADO {
+    int id PK
+    int causa_id FK
+    int orden
+    string texto
+  }
+  PRODUCTO {
+    int id PK
+    int causa_id FK
+    string nombre
+    int existencias
+  }
+  EMPLEADO {
+    int id PK
+    string usuario
+    string rol "empleado o administrador"
+  }
+  CORRECCION {
+    int id PK
+    int consulta_id FK
+    int empleado_id FK
+    string campo
+    string valor_anterior
+    string valor_nuevo
+    datetime fecha_hora
+  }

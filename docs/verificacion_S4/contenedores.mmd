@@ -1,0 +1,19 @@
+flowchart TB
+  cliente["<b>Cliente del vivero</b><br/>[Persona]"]
+  empleado["<b>Empleado o administrador</b><br/>[Persona]"]
+  vision["<b>Servicio de visión por computadora</b><br/>[Sistema externo]"]
+  subgraph sis["Escáner de plantas [Sistema]"]
+    web["<b>Página del escáner</b><br/>[Contenedor: PWA en JavaScript]<br/>Se abre con el código del mostrador, toma la foto y muestra el resultado"]
+    cola["<b>Cola de fotos</b><br/>[Contenedor: IndexedDB en el celular]<br/>Guarda las fotos tomadas sin señal"]
+    api["<b>API</b><br/>[Contenedor: Python 3.12 y FastAPI]<br/>Revisa las observaciones (HU-09), quita los metadatos de la foto y arma el resultado"]
+    bd[("<b>Base de datos</b><br/>[Contenedor: PostgreSQL]<br/>Consultas, plantas, pasos de cuidado, productos y correcciones")]
+  end
+  cliente -->|"Toma la foto y escribe observaciones<br/>[cámara y pantalla táctil]"| web
+  empleado -->|"Corrige consultas y ve el resumen del mes<br/>[navegador, HTTPS]"| web
+  web -->|"Guarda la foto cuando no hay señal<br/>[IndexedDB]"| cola
+  web -->|"Envía la foto y las observaciones y recibe el resultado<br/>[HTTPS, JSON]"| api
+  api -->|"Envía la foto sin metadatos y recibe especie, causa y confianza<br/>[HTTPS, API REST]"| vision
+  api -->|"Lee y guarda consultas, pasos y correcciones<br/>[SQL]"| bd
+  classDef todo fill:#f2f2f2,color:#111,stroke:#333
+  class cliente,empleado,vision,web,cola,api,bd todo
+  style sis fill:#ffffff,stroke:#555
