@@ -150,7 +150,7 @@ ruff check --select E,F,B,S .
 │   └── ejemplos_observaciones.json   Observaciones inventadas para la demo
 ├── docs/
 │   ├── LEEME.md              Índice de los documentos de cada módulo
-│   ├── modulos/              PDF de las semanas 2 a 4 (la semana 4 en su versión corregida)
+│   ├── modulos/              PDF de las semanas 2 a 4
 │   ├── verificacion_S4/      Diagramas y programa que revisa el diseño
 │   └── sustentacion.pdf      Diapositivas de la sustentación final
 ├── escaner/

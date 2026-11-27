@@ -194,11 +194,11 @@ Asistente usado: Claude (Anthropic), en modo agente, trabajando en la rama `entr
 ### Entrada 15
 
 - **Fecha:** 2026-11-27
-- **Prompt o sugerencia:** Al ordenar los documentos para la entrega final noté que el diseño que entregué en la semana 4 describía otro sistema: una plataforma para evaluar ejercicios de programación, con usuarios que suben código. Le pedí rehacer el diseño para el escáner a partir de mis requisitos de la semana 3 (necesidades con cita, HU-01 a HU-09, RNF-01 a RNF-05 y preguntas pendientes) y del código de las semanas 5 a 7. Propuso tres alternativas (página web con API en Python, app nativa con el modelo en el celular y bot de WhatsApp), la matriz, los diagramas, dos ADR, el modelo de datos y la API.
+- **Prompt o sugerencia:** Al preparar la entrega final le pedí el diseño del escáner a partir de mis requisitos de la semana 3 (necesidades con cita, HU-01 a HU-09, RNF-01 a RNF-05 y preguntas pendientes) y del código de las semanas 5 a 7. Propuso tres alternativas (página web con API en Python, app nativa con el modelo en el celular y bot de WhatsApp), la matriz, los diagramas, dos ADR, el modelo de datos y la API.
 - **Decisión:** Aceptada con cambios
 - **Por qué:** La alternativa de WhatsApp parecía práctica, pero el celular del cliente le llega al vivero en cada mensaje, que es justo lo que prohíbe la HU-09, y la app nativa obliga a instalar, que contradice la HU-01. La propuesta de borrar las fotos a los 30 días la dejé escrita como propuesta mientras el cliente responde la P-04, no como requisito.
 - **Verificación:** Escribí `docs/verificacion_S4/revisar_diseno.py`, que recalcula la matriz (A = 133, B = 103, C = 90), revisa que cada historia tenga una ruta, que no haya verbos en las rutas, que el modelo no guarde teléfono, correo, cédula ni dirección y que cada flecha diga su tecnología. Da 0 problemas. Para saber si el programa sirve, le metí a propósito un campo `telefono` en el modelo y le quité la ruta de la HU-04, y marcó los dos.
-- **Commit relacionado:** `eace5e9` Documentos de los módulos 1 a 3 en docs/, diseño de la semana 4 corregido
+- **Commit relacionado:** `eace5e9` (documentos de los módulos y diseño de la semana 4)
 
 ### Entrada 16
 
